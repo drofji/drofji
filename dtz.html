@@ -239,7 +239,7 @@
   }
 
   /* scrollable page area — the ONLY scroll container */
-  .pages{ flex:1 1 auto; position:relative; overflow:hidden; }
+  .pages{ flex:1 1 auto; position:relative; overflow:hidden; overflow:clip; }
   .page{
     position:absolute; inset:0;
     overflow-y:auto; -webkit-overflow-scrolling:touch;
@@ -285,8 +285,6 @@
     background:var(--panel); border:1px solid var(--rule); border-radius:14px;
   }
 
-  .stats-panel{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stats-block{ background:var(--panel); border:1px solid var(--rule); border-radius:12px; padding:11px 12px; text-align:center; }
   .stats-label{ font-family:'Space Mono',monospace; font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-dim); }
   .stats-value{ font-family:'Space Mono',monospace; font-weight:700; font-size:23px; color:var(--accent); margin:3px 0 1px; }
   .stats-sub{ font-family:'Space Mono',monospace; font-size:10.5px; color:var(--ink-dim); }
@@ -302,12 +300,6 @@
   .chip.active{ background:var(--accent-soft); border-color:var(--accent-dim); color:var(--accent); }
   .chip:active{ transform:scale(.95); }
 
-  .track{ background:var(--panel); border:1px solid var(--rule); border-radius:12px; padding:10px 12px; }
-  .track-top{
-    display:flex; justify-content:space-between; align-items:baseline;
-    font-family:'Space Mono',monospace; font-size:10.5px; color:var(--ink-dim); margin-bottom:8px;
-  }
-  .track-top b{ color:var(--accent); font-size:13px; }
   .bar{ height:6px; background:var(--rule); border-radius:4px; overflow:hidden; }
   .bar-fill{ height:100%; background:linear-gradient(90deg,var(--accent-dim),var(--accent)); width:0%; transition:width .4s ease; }
 
@@ -389,10 +381,6 @@
   .row-listen{ background:none; border:1px solid var(--rule); border-radius:9px; font-size:13px; padding:5px 8px; cursor:pointer; color:var(--ink); }
   .kbd-hint{ display:none; text-align:center; font-family:'Space Mono',monospace; font-size:10.5px; color:var(--ink-dim); margin-top:8px; }
   @media (hover:hover) and (pointer:fine){ .board[data-mode="choice"] .kbd-hint, .board[data-mode="order"] .kbd-hint{ display:block; } }
-  .goal-track{ background:var(--panel); border:1px solid var(--rule); border-radius:12px; padding:9px 12px; margin-bottom:12px; }
-  .goal-top{ display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--ink-dim); gap:10px; }
-  .goal-top b{ color:var(--ink); }
-  .goal-track .bar{ margin-top:7px; }
   .goal-track.off .bar{ display:none; }
   .mistakes-btn{ width:100%; margin-bottom:12px; padding:11px 12px; border-radius:12px; border:1px dashed var(--red); background:transparent; color:var(--red); font-size:13.5px; font-weight:600; cursor:pointer; display:none; }
   .mistakes-btn.show{ display:block; }
@@ -599,6 +587,40 @@
   .support-link .stxt b{ display:block; font-size:13.5px; }
   .support-link .stxt span{ font-size:11px; color:var(--ink-dim); }
 
+  /* ---------- bento layout ---------- */
+  .bento{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+  .tile{
+    display:flex; flex-direction:column; min-width:0;
+    background:var(--panel); border:1px solid var(--rule); border-radius:18px; padding:12px 14px;
+  }
+  .tile-wide{ grid-column:1 / -1; }
+  .tile-hero{ background:linear-gradient(135deg, var(--accent-soft), transparent 75%), var(--panel); }
+  .tile .stats-label{ letter-spacing:.08em; line-height:1.35; overflow-wrap:break-word; }
+  .tile .stats-value{ font-size:26px; line-height:1.15; }
+  .tile-num{ font-family:'Space Mono',monospace; font-size:12px; color:var(--ink-dim); margin:4px 0 2px; }
+  .tile-num b{ font-size:16px; color:var(--accent); }
+  .tile .bar{ margin-top:auto; }
+  .tile .stats-sub:not(:last-child), .tile .tile-num:nth-last-child(2){ margin-bottom:8px; }
+  .tile-chips{ padding:10px; }
+  .bento .mistakes-btn{ margin-bottom:0; border-radius:18px; }
+
+  .bento-btns .list-btn{ margin-bottom:0; }
+  .bento-btns .list-btn:not(.tile-wide){
+    position:relative; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:8px; min-height:92px;
+  }
+  .bento-btns .list-btn > span{ min-width:0; max-width:100%; }
+  .bento-btns .lb-text{ flex:0 1 auto; }
+  .bento-btns .goal-value:empty{ display:none; }
+  .bento-btns .switch{ position:absolute; top:13px; right:13px; }
+  [dir="rtl"] .bento-btns .switch{ right:auto; left:13px; }
+
+  .board{ border-radius:22px; }
+  .flap{ border-radius:16px; }
+  .opt, .opt-confirm, .opt-dontknow, .order-btn, .build-strip, .case-table, .text-input, .word-row{ border-radius:14px; }
+  .list-btn, .deck-item, .deck-add, .pick-card, .support-link{ border-radius:18px; }
+  .nav-btn{ border-radius:16px; }
+  .list-btn:active, .deck-item:active{ transform:scale(.985); }
+
   input[type=file]{ display:none; }
 </style>
 </head>
@@ -689,34 +711,30 @@
 
     <!-- PAGE: LEARN -->
     <section class="page active" id="pageLearn">
-      <div class="stats-panel" style="margin-bottom:12px;">
-        <div class="stats-block">
+      <div class="bento">
+        <div class="tile tile-hero">
           <div class="stats-label" id="statsTodayLabel">Сегодня</div>
           <div class="stats-value" id="todayShown">0</div>
           <div class="stats-sub"><span class="ok-text" id="todayCorrect">0 ✓</span> · <span class="bad-text" id="todayWrong">0 ✗</span></div>
         </div>
-        <div class="stats-block">
+        <div class="tile">
           <div class="stats-label" id="statsAllLabel">Всего</div>
           <div class="stats-value" id="allTimeShown">0</div>
           <div class="stats-sub" id="allTimeLearned">0 / 0</div>
         </div>
-      </div>
-
-      <div class="goal-track" id="goalTrack">
-        <div class="goal-top"><span><span id="goalLabelText">Цель на день</span>: <b id="goalText">0 / 20</b></span><span id="streakText">🔥 0</span></div>
-        <div class="bar"><div class="bar-fill" id="goalFill"></div></div>
-      </div>
-
-      <div class="chips" id="chips" style="margin-bottom:12px;"></div>
-
-      <button class="mistakes-btn" id="mistakesBtn"></button>
-
-      <div class="track" style="margin-bottom:14px;">
-        <div class="track-top">
-          <span id="learnedInSelLabel">ВЫУЧЕНО В ПОДБОРКЕ</span>
-          <span><b id="learnedCount">0</b> / <span id="totalCount">0</span></span>
+        <div class="tile goal-track" id="goalTrack">
+          <div class="stats-label" id="goalLabelText">Цель на день</div>
+          <div class="tile-num"><b id="goalText">0 / 20</b></div>
+          <div class="stats-sub" id="streakText">🔥 0</div>
+          <div class="bar"><div class="bar-fill" id="goalFill"></div></div>
         </div>
-        <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+        <div class="tile">
+          <div class="stats-label" id="learnedInSelLabel">ВЫУЧЕНО В ПОДБОРКЕ</div>
+          <div class="tile-num"><b id="learnedCount">0</b> / <span id="totalCount">0</span></div>
+          <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+        </div>
+        <div class="tile tile-wide tile-chips"><div class="chips" id="chips"></div></div>
+        <button class="mistakes-btn tile-wide" id="mistakesBtn"></button>
       </div>
 
       <div id="quizArea">
@@ -783,6 +801,7 @@
     <!-- PAGE: MORE -->
     <section class="page" id="pageMore">
       <div class="section-title" id="dataTitle">Данные</div>
+      <div class="bento bento-btns">
       <button class="list-btn" id="exportBtn">
         <span class="lb-ic">⬆️</span>
         <span><span id="btnExportLabel">Экспорт</span><span class="lb-sub" id="exportHint">CSV: материал и прогресс</span></span>
@@ -791,8 +810,10 @@
         <span class="lb-ic">⬇️</span>
         <span><span id="btnImportLabel">Импорт</span><span class="lb-sub" id="importHint">загрузить CSV</span></span>
       </button>
+      </div>
 
       <div class="section-title" style="margin-top:20px;" id="settingsSectionTitle">Настройки</div>
+      <div class="bento bento-btns">
       <button class="list-btn" id="settingsBtn">
         <span class="lb-ic">🎨</span>
         <span><span id="btnSettingsLabel">Язык и тема</span><span class="lb-sub" id="settingsHint">интерфейс и оформление</span></span>
@@ -811,14 +832,15 @@
         <span class="lb-text"><span id="btnSpeechLabel">Озвучка</span><span class="lb-sub" id="speechHint">произносить немецкие слова</span></span>
         <span class="switch" id="speechSwitch"></span>
       </button>
-      <button class="list-btn" id="supportBtn">
+      <button class="list-btn tile-wide" id="supportBtn">
         <span class="lb-ic">💛</span>
         <span><span id="btnSupportLabel">Поддержать разработчика</span><span class="lb-sub">LinkedIn · GitHub</span></span>
       </button>
-      <button class="list-btn danger" id="resetBtn">
+      <button class="list-btn danger tile-wide" id="resetBtn">
         <span class="lb-ic">🗑</span>
         <span><span id="btnResetLabel">Сбросить прогресс</span><span class="lb-sub" id="resetHint">статистика и выученные слова</span></span>
       </button>
+      </div>
 
       <div class="storage-note" id="storageNote"></div>
     </section>
