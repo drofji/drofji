@@ -1,0 +1,3 @@
+# Alle Dateien und Ordner mit Punkt am Anfang
+.*
+!.gitignore
